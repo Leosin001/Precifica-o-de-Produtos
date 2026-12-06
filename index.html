@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
   <select id="fs" aria-label="Fornecedor"></select>
   <select id="fst" aria-label="Status"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="teste">Em teste</option><option value="ideia">Ideias</option><option value="pausado">Pausados</option></select>
   <select id="so" aria-label="Ordenar"><option value="nome">Ordenar por nome</option><option value="mg">Menor margem primeiro</option><option value="lucro">Maior lucro primeiro</option><option value="upd">Editados recentemente</option></select>
-  <div class="acts"><button class="btn" type="button" id="openSet">Taxas e regras</button><button class="btn" type="button" id="openSup">Fornecedores</button><button class="btn" type="button" id="bk">Exportar / Importar</button><button class="btn" type="button" id="logout" hidden>Sair</button><button class="btn" type="button" id="imp" hidden>Sincronizar Shopify</button><span id="impst" class="chip" hidden></span></div>
+  <div class="acts"><button class="btn" type="button" id="openSet">Taxas e regras</button><button class="btn" type="button" id="openSup">Fornecedores</button><button class="btn" type="button" id="cpOpen">Copiar para Shopify</button><button class="btn" type="button" id="bk">Exportar / Importar</button><button class="btn" type="button" id="logout" hidden>Sair</button><button class="btn" type="button" id="imp" hidden>Sincronizar Shopify</button><span id="impst" class="chip" hidden></span></div>
 </div>
 
 <style>
@@ -210,6 +210,15 @@ dialog::backdrop{background:rgba(3,6,14,.65)}
   <textarea id="bktx" rows="8" aria-label="Dados em JSON" style="font-size:13px"></textarea>
   <p id="bkmsg" class="note"></p>
   <div class="tright" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="bkcopy">Copiar</button><button class="btn" type="button" id="bkrest">Importar</button><button class="btn pri" type="button" id="bkclose">Fechar</button></div>
+</dialog>
+<dialog id="cpd">
+  <h2 style="font-size:20px;margin-bottom:6px">Copiar para a Shopify</h2>
+  <p class="note" style="margin:0 0 14px">Gera um texto com a instrução e os dados de cada produto. Cole em outro chat do Claude com o conector da Shopify ligado: ele mostra o que vai mudar e espera o seu ok antes de gravar.</p>
+  <div class="g2"><label class="fl">QUAIS PRODUTOS<select id="cpScope"><option value="today">Criados ou editados hoje</option><option value="list">Os que estão na lista agora (filtros)</option><option value="all">Todos</option></select></label>
+  <label class="fl">PREÇO A USAR<select id="cpPrice"><option value="sale">Preço de venda</option><option value="sug">Preço sugerido</option></select></label></div>
+  <p class="note" id="cpCount"></p>
+  <textarea id="cpTx" rows="10" aria-label="Texto para a Shopify" style="font-size:12.5px;margin-top:6px"></textarea>
+  <div class="tright" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="cpClose">Fechar</button><button class="btn pri" type="button" id="cpCopy">Copiar texto</button></div>
 </dialog>
 <div id="toast" class="toast" hidden></div>
 <style>
@@ -529,7 +538,7 @@ function bodyHTML(p){
     <p class="note">O imposto da Meta (${nn(cfg.metaTaxPct)}%) é somado ao valor investido, como vem na fatura.</p>
    </div>
    <div class="sec"><h3>5. Notas</h3><textarea data-o="p" data-id="${id}" data-k="notes" data-t="text" aria-label="Notas">${esc(p.notes||'')}</textarea></div>
-   <div class="pacts"><button class="btn sm" type="button" data-dup="${id}">Duplicar produto</button><button class="btn sm dng" type="button" data-del="${id}">Remover produto</button></div>
+   <div class="pacts"><span class="tright"><button class="btn sm" type="button" data-dup="${id}">Duplicar produto</button><button class="btn sm" type="button" data-cp="${id}">Copiar para Shopify</button></span><button class="btn sm dng" type="button" data-del="${id}">Remover produto</button></div>
   </div>
   <div class="col" id="res-${id}">${resultHTML(p)}</div>`;
 }
@@ -651,7 +660,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel&&!$('#dlg').o
 
 function newProduct(base){
   const id=uid('p'),s=[...S.keys()][0]||'';
-  const p=base?Object.assign(clone(base),{id,title:(base.title||'')+' (cópia)',shopifyProductId:null,shopifyVariantIds:[],handle:'',upd:Date.now()}):{id,title:'',variant:'',status:'teste',supplierId:s,supplierUrl:'',cost:null,costCur:'USD',shipIncl:false,ship:null,extra:0,shopifyPrice:null,margin:null,adsMode:'',notes:'',upd:Date.now()};
+  const p=base?Object.assign(clone(base),{id,title:(base.title||'')+' (cópia)',shopifyProductId:null,shopifyVariantIds:[],handle:'',created:Date.now(),upd:Date.now()}):{id,title:'',variant:'',status:'teste',supplierId:s,supplierUrl:'',cost:null,costCur:'USD',shipIncl:false,ship:null,extra:0,shopifyPrice:null,margin:null,adsMode:'',notes:'',created:Date.now(),upd:Date.now()};
   P.set(id,p);save('p',id);open.add(id);pinned.add(id);saveUI();
   renderList();renderStats();
   const c=document.querySelector(`[data-card="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'start',behavior:'smooth'});const n=c.querySelector('input[data-k="title"]');if(n)n.focus({preventScroll:true})}
@@ -668,6 +677,10 @@ document.addEventListener('click',async e=>{
   if(b.dataset.cur){VIEW=b.dataset.cur;try{localStorage.setItem('travgoa-view',VIEW)}catch(err){}renderStats();renderList();if(panel==='pSet')renderCosts();return}
   if(b.dataset.rule){const p=P.get(b.dataset.pid);if(!p)return;p.rule=b.dataset.rule;p.upd=Date.now();save('p',p.id);rebuildBody(p.id);renderStats();return}
   if(b.dataset.use){const p=P.get(b.dataset.use);const v=Math.round(+b.dataset.val*100)/100;if(!(v>0))return;p.shopifyPrice=v;p.upd=Date.now();save('p',p.id);const i=document.querySelector(`[data-card="${CSS.escape(p.id)}"] input[data-k="shopifyPrice"]`);if(i)i.value=nf(v);refreshCard(p.id);renderStats();toast(`Preço de venda: ${money(v)}. Mude também na Shopify.`);return}
+  if(b.id==='cpOpen'){renderCp();$('#cpd').showModal();return}
+  if(b.id==='cpClose'){$('#cpd').close();return}
+  if(b.id==='cpCopy'){const t=$('#cpTx').value;if(!t)return;if(!(await copyText(t,'Texto copiado. Cole em outro chat com a Shopify conectada.'))){$('#cpTx').select();$('#cpCount').textContent='Selecionei o texto: use Ctrl+C ou Cmd+C.'}return}
+  if(b.dataset.cp){const p=P.get(b.dataset.cp);if(!p)return;const t=shopText([p],'sale');if(!(await copyText(t,'Dados do produto copiados para colar no chat da Shopify.'))){$('#cpScope').value='list';$('#cpTx').value=t;$('#cpCount').textContent='Selecione o texto e copie com Ctrl+C.';$('#cpd').showModal();$('#cpTx').select()}return}
   if(b.id==='openSet'){openPanel('pSet');return}
   if(b.id==='openSup'){openPanel('pSup');return}
   if(b.id==='add'){newProduct();return}
@@ -686,6 +699,41 @@ document.addEventListener('click',async e=>{
 });
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
 ['#q','#fs','#fst','#so'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',()=>{pinned.clear();saveUI();renderList()}));
+
+/* ---------- copy for Shopify ---------- */
+const r2=v=>isFinite(v)?Math.round(v*100)/100:null;
+const isToday=t=>{if(!t)return false;const d=new Date(t),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()};
+function shopItem(p,priceMode){
+  const sm=supMap(),r=calc(p,cfg,sm),useSale=priceMode!=='sug'&&+p.shopifyPrice>0,price=useSale?+p.shopifyPrice:r.sug,x=calc(p,cfg,sm,price);
+  return {nome:p.title||'',variante:p.variant||'',status:ST[p.status]||'',fornecedor:x.sup.name||'',link_fornecedor:p.supplierUrl||'',
+    custo_por_item_gbp:r2(x.C+x.S+x.X),preco_venda_gbp:r2(price),preco_riscado_gbp:has(p.compareAt)?r2(+p.compareAt):null,
+    margem_liquida:isFinite(x.margin)?pc(x.margin):'',lucro_por_venda_gbp:r2(x.profit),
+    shopify_product_id:p.shopifyProductId||null,shopify_variant_ids:p.shopifyVariantIds&&p.shopifyVariantIds.length?p.shopifyVariantIds:null,handle:p.handle||null};
+}
+function shopText(list,priceMode){
+  const items=list.map(p=>shopItem(p,priceMode));
+  const novos=items.filter(i=>!i.shopify_product_id).length;
+  return `Use o conector da Shopify para atualizar a minha loja Travgoa (moeda GBP) com os ${items.length} produto${items.length===1?'':'s'} abaixo.
+
+Regras:
+1. Produto com "shopify_product_id": atualize as variantes de "shopify_variant_ids" (ou todas as variantes do produto, se a lista estiver vazia) com preço = "preco_venda_gbp", preço comparado = "preco_riscado_gbp" (null = remover o preço comparado) e custo por item = "custo_por_item_gbp". Se "nome" for diferente do título atual, atualize o título.
+2. Produto sem "shopify_product_id"${novos?` (${novos} aqui)`:''}: crie como rascunho com esse nome, preço, preço comparado e custo por item. Se "variante" tiver valor, use como nome da variante.
+3. Não mude nada além desses campos.
+4. Antes de gravar, me mostre uma tabela com o valor atual e o novo de cada campo e espere eu confirmar.
+
+Produtos (JSON):
+${JSON.stringify(items,null,2)}`;
+}
+function cpList(){
+  const scope=$('#cpScope').value;
+  if(scope==='all')return [...P.values()];
+  if(scope==='list')return filtered().map(i=>i.p);
+  return [...P.values()].filter(p=>isToday(p.upd)||isToday(p.created));
+}
+function renderCp(){const l=cpList();$('#cpCount').textContent=l.length?`${l.length} produto${l.length===1?'':'s'} no texto.`:'Nenhum produto nessa seleção.';$('#cpTx').value=l.length?shopText(l,$('#cpPrice').value):''}
+async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toast(okMsg);return true}catch(e){return false}}
+['#cpScope','#cpPrice'].forEach(s=>$(s).addEventListener('change',renderCp));
+$('#cpd').addEventListener('click',e=>{if(e.target.id==='cpd')$('#cpd').close()});
 
 /* ---------- Shopify sync (read only, inside Claude) ---------- */
 function extractData(payload){
