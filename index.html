@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precificação Travgoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm work tool in the style of the owner's own simulator: dark navy, one card per product
+   IDEA a pricing simulator: type the sale price, read the profit in reais; the store's fees live in settings
+   PICTURE each open product card: inputs on the left, a large profit figure and the money breakdown on the right
+   COLOUR fixed dark navy, slate surfaces, one blue for actions and section titles, green and red only on profit
+   TYPE Geist 600/700 figures and titles, Geist 400/500 text
+   LAYOUT header with search and actions; stats strip; list of collapsible product cards; settings and suppliers open in side panels; phone: everything stacks */
+:root{color-scheme:dark;--bg:#0b1120;--c1:#111a2c;--c2:#162238;--c3:#1c2a44;--line:#24334f;--ink:#e7edf7;--mute:#8d9bb4;--dim:#64738e;--acc:#3b82f6;--acc2:#60a5fa;--pos:#34d399;--posbg:rgba(52,211,153,.12);--neg:#f87171;--negbg:rgba(248,113,113,.12);--warn:#fbbf24;--warnbg:rgba(251,191,36,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Geist",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.015em;line-height:1.15}
+a{color:var(--acc2)}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none!important}
+.mute{color:var(--mute)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding:22px 0 16px}
+.top h1{font-size:26px;font-weight:700}
+.top p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{position:relative;flex:1 1 220px}
+.search input{padding-inline-start:36px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--dim)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:16px;min-height:42px;width:100%}
+input:hover,select:hover,textarea:hover{border-color:#33456a}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+input::placeholder{color:var(--dim)}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--acc);flex:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--c2);cursor:pointer;font-weight:550;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:14px}
+.btn:hover{background:var(--c3)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#2f74e6}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn.ic{width:34px;padding:0;min-height:34px}
+.btn.dng{color:var(--neg);background:var(--negbg);border-color:transparent}
+.btn.lnk{background:none;border:0;color:var(--acc2);padding:0 4px;min-height:30px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 11px;border-radius:8px;background:var(--c1);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.chip.ok{color:var(--pos)}.chip.warn{color:var(--warn);background:var(--warnbg);border-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--c1);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.stat span{display:block;font-size:12.5px;color:var(--mute)}
+.stat b{display:block;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.02em;white-space:nowrap}
+.stat small{display:block;font-size:12.5px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.syncs{font-size:12.5px;color:var(--dim)}.syncs.ok{color:var(--dim)}.syncs.warn{color:var(--warn)}
+.seg{display:inline-flex;background:var(--c1);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--mute);padding:0 12px;min-height:34px;border-radius:6px;cursor:pointer;font-weight:550;font-size:13.5px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--c3);color:var(--ink)}
+.stat.flag b{color:var(--warn)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filters select{width:auto;flex:0 1 190px}
+.filters .note{margin-inline-start:auto;font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:40;max-width:calc(100% - 32px)}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:34px}
+</style>
+<div class="wrap">
+<header class="top">
+  <div><h1>Precificação Travgoa</h1><p>Reino Unido: venda em libra, a Stripe converte e paga em real. <span id="sync" class="syncs">Carregando…</span></p></div>
+  <div class="acts">
+    <span class="seg" role="group" aria-label="Mostrar valores em"><button type="button" data-cur="GBP">£ Libra</button><button type="button" data-cur="BRL">R$ Real</button></span>
+    <span class="chip" id="fxchip"></span>
+    <button class="btn" type="button" id="openSet">Taxas e regras</button>
+    <button class="btn" type="button" id="openSup">Fornecedores</button>
+    <button class="btn" type="button" id="bk">Exportar / Importar</button>
+    <button class="btn" type="button" id="logout" hidden>Sair</button>
+    <button class="btn pri" type="button" id="add"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Novo</button>
+  </div>
+</header>
+
+<div class="stats" id="stats"></div>
+<div class="filters">
+  <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar produto" aria-label="Buscar produto"></label>
+  <select id="fs" aria-label="Fornecedor"></select>
+  <select id="fst" aria-label="Status"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="teste">Em teste</option><option value="ideia">Ideias</option><option value="pausado">Pausados</option></select>
+  <select id="so" aria-label="Ordenar"><option value="nome">Ordenar por nome</option><option value="mg">Menor margem primeiro</option><option value="lucro">Maior lucro primeiro</option><option value="upd">Editados recentemente</option></select>
+  <button class="btn" type="button" id="imp" hidden>Sincronizar Shopify</button>
+  <span id="impst" class="chip" hidden></span>
+</div>
+
+<style>
+.list{display:flex;flex-direction:column;gap:10px;padding-bottom:60px}
+.card{background:var(--c1);border:1px solid var(--line);border-radius:14px}
+.card.open{border-color:#2d4170}
+.ch{display:grid;grid-template-columns:28px minmax(0,1fr) 112px 112px 76px 112px;gap:6px 16px;align-items:center;padding:12px 14px;cursor:pointer}
+.ch:hover{background:rgba(255,255,255,.015)}
+.chev{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--mute);transition:transform .2s;border:0;background:none;cursor:pointer}
+.card.open .chev{transform:rotate(90deg)}
+.cn{font-weight:600;line-height:1.3}
+.cv{font-size:13px;color:var(--mute);line-height:1.3;margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--c3);color:var(--mute);font-weight:500}
+.tag.ativo{background:var(--posbg);color:var(--pos)}.tag.teste{background:rgba(59,130,246,.15);color:var(--acc2)}
+.cf{text-align:end;line-height:1.25}
+.cf span{display:block;font-size:11.5px;color:var(--dim)}
+.cf b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:650;padding:4px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:64px;text-align:center}
+.pill.good{background:var(--posbg);color:var(--pos)}.pill.low{background:var(--warnbg);color:var(--warn)}.pill.neg{background:var(--negbg);color:var(--neg)}
+.cacts{display:flex;gap:6px;justify-content:flex-end}
+.cf{white-space:nowrap}
+.cb{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;padding:4px 14px 16px;border-top:1px solid var(--line)}
+.col{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.sec{background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sec h3{font-size:14.5px;color:var(--acc2);font-weight:600;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sec h3 small{color:var(--mute);font-weight:400;font-size:12.5px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+.g .w2{grid-column:1/-1}
+.fl{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.fl em{font-style:normal;font-weight:400;letter-spacing:0;color:var(--dim)}
+.pre{position:relative}
+.pre i{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--dim);font-size:14px;pointer-events:none}
+.pre input{padding-inline-start:30px}
+.pre.w input{padding-inline-start:42px}
+.pre.r i{left:auto;right:11px}.pre.r input{padding-inline-start:11px;padding-inline-end:30px}
+.ck{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px;color:var(--ink);font-weight:400;letter-spacing:0}
+.hint{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;padding:9px 12px;border-radius:9px;background:rgba(59,130,246,.09);font-size:13.5px;color:var(--mute)}
+.hint b{color:var(--ink)}
+.res{background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.res .l{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.04em}
+.big{font-size:clamp(32px,4vw,40px);font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1;margin:4px 0 6px}
+.sub2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.tile b{display:block;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:3px}
+.tile small{display:block;font-size:12px;color:var(--dim);white-space:nowrap}
+.rulebox{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 12px;font-size:14px;color:var(--mute)}
+.rrow+.rrow{border-top:1px solid var(--line)}
+.rrow.on{background:rgba(59,130,246,.10);color:var(--ink)}
+.rrow b{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);font-size:15px}
+.rrow .btn{min-width:64px}
+.rrow em{font-style:normal;font-size:12px;color:var(--acc2);margin-inline-start:6px}
+.rline{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.rline .fl{flex:1 1 130px}
+.audit{width:100%;border-collapse:collapse;font-size:13.5px}
+.audit td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.audit td:nth-child(3){white-space:nowrap}
+.audit td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.audit .n{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.ok2{color:var(--pos)}.est{color:var(--warn)}.you{color:var(--acc2)}
+.kv{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv dd small{display:block;font-weight:400;color:var(--dim);font-size:12px}
+.rc{width:100%;border-collapse:collapse;font-size:13.5px}
+.rc td{padding:6px 0;border-bottom:1px solid rgba(36,51,79,.6);vertical-align:top}
+.rc td+td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline-start:10px}
+.rc td.b{color:var(--mute);width:6.8em}
+.rc .n{display:block;font-size:12px;color:var(--dim)}
+.rc tr.t td{font-weight:650;color:var(--ink)}
+.rc tr.t td.b{color:var(--ink)}
+.rc tr.e td{border-bottom:0;font-weight:700;font-size:14.5px;padding-top:9px}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.proj div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.proj span{display:block;font-size:11.5px;color:var(--dim);font-weight:600}
+.proj b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alert{padding:9px 12px;border-radius:9px;background:var(--warnbg);color:var(--warn);font-size:13.5px}
+.empty{padding:48px 20px;text-align:center;color:var(--mute);background:var(--c1);border:1px dashed var(--line);border-radius:14px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+@media(max-width:900px){.cb{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.ch{grid-template-columns:28px minmax(0,1fr) 96px 76px}.ch .cf.hide-s,.ch .cacts{display:none}}
+@media(max-width:520px){.ch{grid-template-columns:28px minmax(0,1fr) auto}.ch .cf.price{display:none}}
+</style>
+<main class="list" id="list" aria-label="Produtos"></main>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(3,6,14,.6);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(720px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:21;transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column}
+.panel.on{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--c1)}
+.ph h2{font-size:19px}
+.pb{overflow-y:auto;padding:16px 20px 50px;flex:1;display:flex;flex-direction:column;gap:12px}
+.src{font-size:12.5px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+.sumbar{display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 14px;border-radius:10px;background:var(--c2);border:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.sumbar b{color:var(--ink);font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-size:11.5px;color:var(--mute);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td.c{text-align:center}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--c1);color:var(--ink);padding:20px;width:min(620px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(3,6,14,.65)}
+@media(max-width:600px){.tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.tbl td{border:0;padding:0}.tbl td:first-child{grid-column:1/-1}.tbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mute)}.tbl td.c{text-align:start;display:flex;gap:8px;align-items:center}}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="pSet" aria-label="Taxas e custos" aria-hidden="true"><div class="ph"><h2>Taxas e custos da loja</h2><button class="btn sm" type="button" data-close>Fechar</button></div><div class="pb" id="costs"></div></aside>
+<aside class="panel" id="pSup" aria-label="Fornecedores" aria-hidden="true"><div class="ph"><h2>Fornecedores</h2><div class="acts"><button class="btn sm pri" type="button" id="addSup">Novo fornecedor</button><button class="btn sm" type="button" data-close>Fechar</button></div></div><div class="pb" id="sups"></div></aside>
+
+<dialog id="dlg">
+  <h2 style="font-size:20px;margin-bottom:6px">Exportar ou importar</h2>
+  <p class="src" style="margin:0 0 12px">Para guardar uma cópia, copie o texto abaixo. Para importar, cole um texto exportado daqui e clique em Importar: isso substitui produtos, fornecedores e taxas.</p>
+  <textarea id="bktx" rows="8" aria-label="Dados em JSON" style="font-size:13px"></textarea>
+  <p id="bkmsg" class="src"></p>
+  <div class="acts" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="bkcopy">Copiar</button><button class="btn" type="button" id="bkrest">Importar</button><button class="btn pri" type="button" id="bkclose">Fechar</button></div>
+</dialog>
+<div id="toast" class="toast" hidden></div>
+<style>
+.login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}
+.login form{width:min(380px,100%);background:var(--c1);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.login h2{font-size:22px}
+.login p{margin:0;color:var(--mute);font-size:13.5px}
+.login .msg{min-height:20px;color:var(--warn)}
+</style>
+<div class="login" id="login" hidden>
+  <form id="lform">
+    <h2>Precificação Travgoa</h2>
+    <p>Entre para ver e salvar seus produtos.</p>
+    <label class="fl">E-MAIL<input type="email" id="lemail" autocomplete="email" required></label>
+    <label class="fl">SENHA<input type="password" id="lpass" autocomplete="current-password" minlength="6" required></label>
+    <button class="btn pri" type="submit">Entrar</button>
+    <button class="btn" type="button" id="lsignup">Criar conta</button>
+    <p class="msg" id="lmsg"></p>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+//CALC-START
+const DEF={
+  v:2,fxDate:'2026-12-06',fx:{GBP:7.38,USD:5.48,EUR:6.16,BRL:1},
+  stripe:{pct:3.99,intl:0,conv:2,fixed:0.39},
+  shopifyTxPct:2,shopifyPlan:'Basic',
+  iofRecvPct:0,iofCardPct:3.5,refundPct:2,brTaxPct:0,metaTaxPct:12.15,
+  orders:10,defRule:'margin',defMargin:25,defMarkup:3.5,ending:'.95',
+  fixed:[
+    {id:'f1',name:'Plano Shopify Basic',value:19,cur:'USD',card:true,on:true},
+    {id:'f2',name:'Apps da Shopify',value:0,cur:'USD',card:true,on:true},
+    {id:'f3',name:'Domínio, e-mail e outras ferramentas',value:0,cur:'USD',card:true,on:true}
+  ],
+  ads:{mode:'budget',budget:200,budgetCur:'BRL',cpa:10,cpaCur:'GBP',roas:2.5}
+};
+const DEF_SUP=[
+  {id:'ali',name:'AliExpress',kind:'Marketplace',site:'https://www.aliexpress.com',contact:'',payFee:3.5,lead:'7 a 15 dias',notes:''},
+  {id:'cj',name:'CJ Dropshipping',kind:'Agente',site:'https://cjdropshipping.com',contact:'',payFee:3.5,lead:'6 a 12 dias',notes:''},
+  {id:'ff',name:'FFOrder',kind:'Agente',site:'https://fforder.com',contact:'',payFee:3.5,lead:'7 a 12 dias',notes:''}
+];
+const CURS=['GBP','USD','EUR','BRL'];
+const fxc=(cfg,v,from,to)=>{const f=cfg.fx||{};const a=+f[from]||1,b=+f[to]||1;return (+v||0)*a/b};
+const ENDS={'.99':.99,'.95':.95,'.90':.9,'.00':0};
+function roundEnd(P,e){if(!(P>0))return P;if(e==='none'||!(e in ENDS))return Math.ceil(P*100-1e-6)/100;if(e==='.00')return Math.ceil(P-1e-9);let r=Math.floor(P)+ENDS[e];if(r<P-1e-9)r+=1;return Math.round(r*100)/100}
+function fixedPerOrder(cfg){const sum=(cfg.fixed||[]).filter(f=>f.on!==false).reduce((s,f)=>s+fxc(cfg,(+f.value||0)*(f.card&&f.cur!=='BRL'?1+(+cfg.iofCardPct||0)/100:1),f.cur,'GBP'),0);return {sum,per:sum/Math.max(1,+cfg.orders||1)}}
+const pShip=p=>p.ship!=null?p.ship:(p.mk&&p.mk.UK&&p.mk.UK.ship);
+function calc(p,cfg,supMap,forceP){
+  const sup=supMap[p.supplierId]||{},st=cfg.stripe||{};
+  const C=fxc(cfg,p.cost,p.costCur||'GBP','GBP');
+  const shipMissing=!p.shipIncl&&pShip(p)==null;
+  const S=p.shipIncl?0:fxc(cfg,pShip(p)||0,p.costCur||'GBP','GBP');
+  const X=fxc(cfg,p.extra||0,p.costCur||'GBP','GBP');
+  const PF=(C+S+X)*(+sup.payFee||0)/100;
+  const F=fxc(cfg,st.fixed||0,'BRL','GBP');
+  const O=fixedPerOrder(cfg).per;
+  const ads=cfg.ads||{},metaT=1+(+cfg.metaTaxPct||0)/100;
+  const ownCpa=p.cpa!=null&&p.cpa!==''&&isFinite(+p.cpa);
+  let A=0,aPct=0,amode=ownCpa?'own':ads.mode;
+  if(ownCpa)A=fxc(cfg,(+p.cpa)*metaT,'BRL','GBP');
+  else if(ads.mode==='budget')A=fxc(cfg,(+ads.budget||0)*metaT,ads.budgetCur||'BRL','GBP')/Math.max(1,+cfg.orders||1);
+  else if(ads.mode==='cpa')A=fxc(cfg,(+ads.cpa||0)*metaT,ads.cpaCur||'GBP','GBP');
+  else if(ads.mode==='roas'){const r=+ads.roas||0;aPct=r>0?metaT/r:0}
+  const iofC=(+cfg.iofCardPct||0)/100;
+  const sh=(+cfg.shopifyTxPct||0)/100*(1+iofC);
+  const stp=((+st.pct||0)+(+st.intl||0))/100,cv=(+st.conv||0)/100;
+  const iof=(+cfg.iofRecvPct||0)/100,cb=(+cfg.refundPct||0)/100,br=(+cfg.brTaxPct||0)/100;
+  const pctF=sh+stp+cv+iof+cb+br+aPct;
+  const fixedU=C+S+X+PF+F+O+A;
+  const k=1-pctF;
+  const tm=(p.margin==null||p.margin==='')?((p.pricing&&p.pricing.margin!=null&&p.pricing.margin!=='')?+p.pricing.margin:+cfg.defMargin||0)/100:(+p.margin)/100;
+  const rule=p.rule||cfg.defRule||'margin';
+  const mk=(p.markup!=null&&p.markup!=='')?+p.markup:(+cfg.defMarkup||0);
+  const prodU=C+S+X+PF,end=cfg.ending||'.95';
+  const baseMg=k-tm>0?fixedU/(k-tm):NaN,baseMk=prodU*mk;
+  const sugMg=roundEnd(baseMg,end),sugMk=roundEnd(baseMk,end);
+  const sug=rule==='markup'?sugMk:sugMg,base=rule==='markup'?baseMk:baseMg;
+  let P=forceP!=null?+forceP:sug;
+  if(!(P>0))P=0;
+  const stripeFee=P*stp+F,conv=P*cv,iofV=Math.max(0,P-stripeFee-conv)*iof,shop=P*sh,brV=P*br;
+  const received=P-stripeFee-conv-iofV-shop-brV;
+  const product=C+S+X+PF,adsV=A+P*aPct,refund=P*cb;
+  const profit=received-product-adsV-O-refund;
+  const be=k>0?fixedU/k:NaN,preAds=profit+adsV;
+  return {P,sug,base,tm,rule,mk,sugMg,sugMk,amode,C,S,X,PF,F,O,A,stripeFee,conv,iofV,shop,brV,received,product,adsV,refund,profit,metaT,
+    margin:P>0?profit/P:NaN,markup:product>0?P/product:NaN,be,cpaMax:preAds,cpaIdeal:preAds-tm*P,shipMissing,sup,err:rule==='margin'&&!isFinite(baseMg)?'Margem alvo impossível com essas taxas.':''};
+}
+//CALC-END
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FMT={};
+const money=(v,c='GBP')=>{if(!isFinite(v))return '—';FMT[c]=FMT[c]||new Intl.NumberFormat('pt-BR',{style:'currency',currency:c});return FMT[c].format(v)};
+const brl=v=>money(fxc(cfg,v,'GBP','BRL'),'BRL');
+let VIEW='GBP';try{VIEW=localStorage.getItem('travgoa-view')==='BRL'?'BRL':'GBP'}catch(e){}
+const m1=v=>VIEW==='GBP'?money(v):brl(v);
+const m2=v=>VIEW==='GBP'?brl(v):money(v);
+const pc=v=>isFinite(v)?(v*100).toFixed(1).replace('.',',')+'%':'—';
+const pc0=v=>isFinite(v)?String(Math.round(v*1000)/10).replace('.',',')+'%':'—';
+const n2=v=>isFinite(+v)&&v!==''&&v!=null?(+v).toFixed(2).replace('.',','):'—';
+const uid=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS='travgoa-precificacao-v2';
+
+let cfg=clone(DEF);
+const P=new Map(),S=new Map(),open=new Set();
+let sb=null,db=null,mcp=null,mode='local',loaded={c:false,p:false,s:false},firstOpen=true,panel=null;
+const dirty=new Set();
+const supMap=()=>{const o={};S.forEach((v,k)=>o[k]=v);return o};
+function fixCfg(c){const o=Object.assign(clone(DEF),c||{});o.fx=Object.assign({},DEF.fx,(c||{}).fx);o.stripe=Object.assign({},DEF.stripe,(c||{}).stripe);o.ads=Object.assign({},DEF.ads,(c||{}).ads);if(!Array.isArray(o.fixed))o.fixed=clone(DEF.fixed);return o}
+const priceOf=(p,r)=>+p.shopifyPrice>0?+p.shopifyPrice:r.sug;
+function live(p,sm){const r=calc(p,cfg,sm);const has=+p.shopifyPrice>0;return {r,x:has?calc(p,cfg,sm,+p.shopifyPrice):r,has}}
+
+/* ---------- storage ---------- */
+const timers={},chains={};
+function syncPill(t,c){const s=$('#sync');s.textContent=t;s.className='syncs '+(c||'')}
+function save(kind,id){const key=kind+':'+(id||'');dirty.add(key);clearTimeout(timers[key]);timers[key]=setTimeout(()=>flush(kind,id,key),650);syncPill('Salvando…')}
+function flush(kind,id,key){
+  if(mode==='sb'){
+    const run=async()=>{
+      try{
+        const k2={c:'settings',p:'product',s:'supplier'}[kind],rid=kind==='c'?'main':id,o=kind==='c'?cfg:(kind==='p'?P:S).get(id);
+        const r=o?await sb.from('pricing_docs').upsert({kind:k2,id:rid,data:clone(o),updated_at:new Date().toISOString()},{onConflict:'user_id,kind,id'}):await sb.from('pricing_docs').delete().match({kind:k2,id:rid});
+        if(r.error)throw r.error;
+        dirty.delete(key);if(!dirty.size)syncPill('Salvo','ok');
+      }catch(e){syncPill('Não salvou: '+((e&&e.message)||'erro'),'warn')}
+    };
+    chains[key]=(chains[key]||Promise.resolve()).then(run);return;
+  }
+  if(mode!=='db'){try{localStorage.setItem(LS,JSON.stringify({cfg,products:[...P.values()],suppliers:[...S.values()]}))}catch(e){}dirty.delete(key);syncPill('Salvo neste navegador','ok');return}
+  const run=async()=>{
+    try{
+      if(kind==='c')await db.doc('app/settings').set(clone(cfg));
+      else{const col=kind==='p'?'products':'suppliers',m=kind==='p'?P:S,o=m.get(id);if(o)await db.doc(col+'/'+id).set(clone(o));else await db.doc(col+'/'+id).delete()}
+      dirty.delete(key);if(!dirty.size)syncPill('Salvo','ok');
+    }catch(e){syncPill('Não salvou ('+((e&&e.code)||'erro')+')','warn')}
+  };
+  chains[key]=(chains[key]||Promise.resolve()).then(run);
+}
+function loadLocal(){
+  mode='local';
+  try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){cfg=fixCfg(d.cfg);(d.products||[]).forEach(p=>P.set(p.id,p));(d.suppliers||[]).forEach(s=>S.set(s.id,s))}}catch(e){}
+  if(!S.size)DEF_SUP.forEach(s=>S.set(s.id,clone(s)));
+  syncPill('Salvando neste navegador');renderAll();
+}
+function listen(col,map,flag,done,fail){
+  db.collection(col).onSnapshot(sn=>{const keep=new Map(map),k0=col==='products'?'p:':'s:';map.clear();
+    sn.docs.forEach(d=>map.set(d.id,dirty.has(k0+d.id)&&keep.get(d.id)?keep.get(d.id):clone(d.data())));
+    keep.forEach((v,k)=>{if(dirty.has(k0+k)&&!map.has(k))map.set(k,v)});
+    if(col==='suppliers'&&!map.size&&!sn.metadata.fromCache)DEF_SUP.forEach(s=>map.set(s.id,clone(s)));
+    if(!sn.metadata.fromCache){loaded[flag]=true;done()}renderAll(true)},fail);
+}
+function showLogin(m){$('#login').hidden=false;$('#lmsg').textContent=m||'';$('#logout').hidden=true;setTimeout(()=>$('#lemail').focus(),50)}
+async function loadSb(){
+  mode='sb';$('#login').hidden=true;$('#logout').hidden=false;syncPill('Carregando…');
+  const {data,error}=await sb.from('pricing_docs').select('kind,id,data');
+  if(error){syncPill('Erro ao carregar: '+error.message,'warn');return}
+  P.clear();S.clear();let c=null;
+  data.forEach(r=>{if(r.kind==='settings')c=r.data;else if(r.kind==='product')P.set(r.id,r.data);else if(r.kind==='supplier')S.set(r.id,r.data)});
+  cfg=fixCfg(c);
+  if(!S.size)DEF_SUP.forEach(x=>{S.set(x.id,clone(x));save('s',x.id)});
+  if(!c)save('c');
+  syncPill('Salvo','ok');renderAll();
+}
+async function boot(){
+  renderAll();
+  const AC=window.APP_CONFIG||{};
+  if(AC.supabaseUrl&&AC.supabaseAnonKey&&window.supabase){
+    sb=window.supabase.createClient(AC.supabaseUrl,AC.supabaseAnonKey);
+    const {data:{session}}=await sb.auth.getSession();
+    if(session)await loadSb();else showLogin();
+    sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){P.clear();S.clear();renderAll();showLogin()}});
+    return;
+  }
+  const cl=window.claude;
+  if(!cl||!cl.use){loadLocal();return}
+  const to=setTimeout(()=>{if(mode!=='db')loadLocal();else syncPill('Dados demorando a responder','warn')},10000);
+  try{db=await cl.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(to);loadLocal()}
+  else{
+    mode='db';
+    const done=()=>{if(loaded.c&&loaded.p&&loaded.s){clearTimeout(to);syncPill('Salvo','ok')}};
+    const fail=e=>{clearTimeout(to);syncPill('Sem conexão com os dados ('+((e&&e.code)||'erro')+')','warn')};
+    db.doc('app/settings').onSnapshot(sn=>{if(!dirty.has('c:'))cfg=fixCfg(sn.exists?sn.data():null);if(!sn.metadata.fromCache){loaded.c=true;done()}renderAll(true)},fail);
+    listen('suppliers',S,'s',done,fail);
+    listen('products',P,'p',done,fail);
+  }
+  try{mcp=await cl.use('mcp')}catch(e){mcp=null}
+  $('#imp').hidden=!mcp;
+}
+
+/* ---------- field helpers ---------- */
+const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(v)===String(cur??'')?' selected':''}>${esc(l)}</option>`;
+function inp(o,id,k,val,{t='num',pre='',suf='',ph='',type}={}){
+  const v=val==null?'':val;
+  const el=`<input type="${type||(t==='num'?'number':'text')}" ${t==='num'?'step="any" inputmode="decimal"':''} data-o="${o}" data-id="${esc(id)}" data-k="${k}" data-t="${t}" value="${esc(v)}" placeholder="${esc(ph)}">`;
+  return pre?`<span class="pre${pre.length>1?' w':''}"><i>${pre}</i>${el}</span>`:suf?`<span class="pre r"><i>${suf}</i>${el}</span>`:el;
+}
+const fld=(label,html,cls='')=>`<label class="fl ${cls}">${label}${html}</label>`;
+const sel=(o,id,k,val,opts)=>`<select data-o="${o}" data-id="${esc(id)}" data-k="${k}">${opts.map(([v,l])=>opt(v,l,val)).join('')}</select>`;
+const ck=(label,o,id,k,val,re)=>`<label class="ck"><input type="checkbox" data-o="${o}" data-id="${esc(id)}" data-k="${k}" data-t="bool"${re?' data-re="1"':''}${val?' checked':''}>${label}</label>`;
+const SYM={GBP:'£',USD:'US$',EUR:'€',BRL:'R$'};
+function getObj(o,id){if(o==='p')return P.get(id);if(o==='s')return S.get(id);if(o==='c')return cfg;if(o==='f')return cfg.fixed.find(x=>x.id===id)}
+function setPath(obj,k,v){const ks=k.split('.');let t=obj;for(let i=0;i<ks.length-1;i++){if(!t[ks[i]]||typeof t[ks[i]]!=='object')t[ks[i]]={};t=t[ks[i]]}t[ks[ks.length-1]]=v}
+
+/* ---------- product cards ---------- */
+const ST={ativo:'Ativo',teste:'Em teste',ideia:'Ideia',pausado:'Pausado'};
+const mgc=(m,tm)=>!isFinite(m)||m<0?'neg':m<tm-0.005?'low':'good';
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value,fst=$('#fst').value,so=$('#so').value,sm=supMap();
+  const arr=[...P.values()].map(p=>Object.assign({p},live(p,sm))).filter(({p,r})=>(!fs||p.supplierId===fs)&&(!fst||p.status===fst)&&(!q||[p.title,p.variant,r.sup.name].join(' ').toLowerCase().includes(q)));
+  const by={nome:(a,b)=>(a.p.title||'').localeCompare(b.p.title||'','pt')||(a.p.variant||'').localeCompare(b.p.variant||'','pt'),mg:(a,b)=>(a.x.margin||-9)-(b.x.margin||-9),lucro:(a,b)=>(b.x.profit||0)-(a.x.profit||0),upd:(a,b)=>(b.p.upd||0)-(a.p.upd||0)};
+  return arr.sort(by[so]||by.nome);
+}
+function headHTML(p,x,r,has){
+  return `<button class="chev" type="button" aria-label="${open.has(p.id)?'Recolher':'Abrir'}" aria-expanded="${open.has(p.id)}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <div><div class="cn">${esc(p.title||'Sem nome')}</div><div class="cv">${p.variant?`<span>${esc(p.variant)}</span>`:''}<span class="tag ${esc(p.status)}">${esc(ST[p.status]||'')}</span>${r.sup.name?`<span>${esc(r.sup.name)}</span>`:''}</div></div>
+   <div class="cf price"><span>${has?'Preço de venda':'Sugerido'}</span><b>${m1(x.P)}</b></div>
+   <div class="cf hide-s"><span>Lucro por venda</span><b class="${x.profit<0?'neg':'pos'}">${m1(x.profit)}</b></div>
+   <span class="pill ${mgc(x.margin,r.tm)}">${pc(x.margin)}</span>
+   <div class="cacts"><button class="btn ic sm" type="button" data-dup="${esc(p.id)}" aria-label="Duplicar" title="Duplicar"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="4" y="4" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 10V2.5A.5.5 0 0 1 2.5 2H10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="btn sm dng" type="button" data-del="${esc(p.id)}">Remover</button></div>`;
+}
+function resultHTML(p){
+  const sm=supMap(),{r,x,has}=live(p,sm);
+  const cpaG=v=>money(fxc(cfg,v/x.metaT,'GBP','BRL'),'BRL');
+  const warn=[r.err,x.shipMissing?'Frete não informado. Preencha o frete ou marque que o custo já inclui frete.':'',!(+p.cost>0)?'Informe o custo do produto.':''].filter(Boolean);
+  const st=cfg.stripe,c1=VIEW==='GBP'?'£':'R$',c2=VIEW==='GBP'?'R$':'£';
+  const row=(l,v,n)=>`<tr><td>${esc(l)}${n?`<span class="n">${esc(n)}</span>`:''}</td><td>−${m1(v)}</td><td class="b">−${m2(v)}</td></tr>`;
+  const tile=(l,v,sub)=>`<div class="tile"><span>${l}</span><b>${v}</b><small>${sub||'&nbsp;'}</small></div>`;
+  return `${warn.map(w=>`<div class="alert">${esc(w)}</div>`).join('')}
+  <div class="res"><div class="l">LUCRO LÍQUIDO POR VENDA</div><div class="big ${x.profit<0?'neg':'pos'}">${m1(x.profit)}</div>
+   <div class="sub2"><span class="pill ${mgc(x.margin,r.tm)}">${pc(x.margin)} de margem</span><span>≈ ${m2(x.profit)}</span></div>
+   <div class="tiles">
+    ${tile(has?'Preço de venda':'Preço sugerido',m1(x.P),'≈ '+m2(x.P))}
+    ${tile('Chega na sua conta',m1(x.received),'≈ '+m2(x.received))}
+    ${tile('Markup',isFinite(x.markup)?n2(x.markup)+'×':'—','preço ÷ custo do produto')}
+    ${tile('Preço mínimo sem prejuízo',m1(r.be),'≈ '+m2(r.be))}
+    ${tile(`CPA ideal (margem ${pc0(r.tm)})`,cpaG(x.cpaIdeal),'no Gerenciador, em reais')}
+    ${tile('CPA máximo (empate)',cpaG(x.cpaMax),'no Gerenciador, em reais')}
+   </div></div>
+  <div class="sec"><h3>Detalhamento financeiro<small>${c1} / ${c2}</small></h3><table class="rc"><tbody>
+   <tr class="t"><td>Preço de venda</td><td>${m1(x.P)}</td><td class="b">${m2(x.P)}</td></tr>
+   ${row('Stripe',x.stripeFee,`${n2((+st.pct||0)+(+st.intl||0))}% + R$ ${n2(st.fixed)}`)}
+   ${x.conv>0?row('Conversão libra → real',x.conv,`${n2(st.conv)}%`):''}
+   ${row('Taxa Shopify',x.shop,`${n2(cfg.shopifyTxPct)}% + IOF do cartão`)}
+   ${x.iofV>0?row('IOF no recebimento',x.iofV,`${n2(cfg.iofRecvPct)}%`):''}
+   ${x.brV>0?row('Imposto sobre faturamento',x.brV,`${n2(cfg.brTaxPct)}%`):''}
+   <tr class="t"><td>Chega na sua conta</td><td>${m1(x.received)}</td><td class="b">${m2(x.received)}</td></tr>
+   ${row('Custo do produto',x.C,'')}
+   ${p.shipIncl||!x.S?'':row('Frete',x.S,'')}
+   ${x.X>0?row('Extras',x.X,''):''}
+   ${x.PF>0?row('Taxas do fornecedor',x.PF,`${n2(x.sup.payFee)}%`):''}
+   ${row('Marketing',x.adsV,x.amode==='own'?'CPA deste produto + imposto Meta':x.amode==='budget'?'orçamento ÷ pedidos + imposto Meta':'padrão da loja + imposto Meta')}
+   ${row('Custos fixos',x.O,'plano Shopify e apps ÷ pedidos')}
+   ${x.refund>0?row('Reserva para reembolsos',x.refund,`${n2(cfg.refundPct)}%`):''}
+   <tr class="e"><td>${x.profit<0?'Prejuízo':'Lucro'}</td><td class="${x.profit<0?'neg':'pos'}">${m1(x.profit)}</td><td class="b ${x.profit<0?'neg':'pos'}">${m2(x.profit)}</td></tr>
+  </tbody></table></div>
+  <div class="sec"><h3>Projeção de lucro</h3><div class="proj">${[10,50,100,500,1000].map(n=>`<div><span>${n} vendas</span><b class="${x.profit<0?'neg':''}">${m1(x.profit*n)}</b></div>`).join('')}</div></div>`;
+}
+function hintHTML(p){
+  const {r,x,has}=live(p,supMap());
+  const line=(mode,label,val)=>{const on=r.rule===mode,same=has&&Math.abs(val-x.P)<0.005;return `<div class="rrow${on?' on':''}"><span>${label}${on?'<em>regra ativa</em>':''}</span><b>${isFinite(val)?m1(val):'—'}</b>${!isFinite(val)||same?'<span class="mute" style="font-size:12.5px;min-width:64px;text-align:center">'+(same?'atual':'')+'</span>':`<button class="btn sm" type="button" data-use="${esc(p.id)}" data-val="${val}">Usar</button>`}</div>`};
+  return `<div class="rulebox">${line('margin',`Margem de ${pc0(r.tm)}`,r.sugMg)}${line('markup',`Markup de ${n2(r.mk)}×`,r.sugMk)}</div>`;
+}
+function bodyHTML(p){
+  const id=esc(p.id),link=p.supplierUrl&&/^https:\/\//.test(p.supplierUrl)?`<a href="${esc(p.supplierUrl)}" target="_blank" rel="noopener">Abrir</a>`:'';
+  const shop=p.handle?`<a href="https://travgoa.com/products/${encodeURIComponent(p.handle)}" target="_blank" rel="noopener">Ver na loja</a>`:'';
+  const cs=SYM[p.costCur||'GBP'];
+  return `<div class="col">
+   <div class="sec"><h3>1. Produto<small>${shop}</small></h3><div class="g">
+    ${fld('NOME DO PRODUTO',inp('p',p.id,'title',p.title,{t:'text'}),'w2')}
+    ${fld('VARIANTE',inp('p',p.id,'variant',p.variant,{t:'text',ph:'ex.: preto, 10 peças'}))}
+    ${fld('STATUS',sel('p',p.id,'status',p.status,Object.entries(ST)))}
+   </div></div>
+   <div class="sec"><h3>2. Fornecedor e custo<small>${link}</small></h3><div class="g">
+    ${fld('FORNECEDOR',sel('p',p.id,'supplierId',p.supplierId,[['','Sem fornecedor'],...[...S.values()].map(s=>[s.id,s.name])]))}
+    ${fld('PRAZO DE ENTREGA',inp('p',p.id,'lead',p.lead,{t:'text',ph:'ex.: 8 a 12 dias'}))}
+    ${fld('LINK DO PRODUTO NO FORNECEDOR',inp('p',p.id,'supplierUrl',p.supplierUrl,{t:'text',type:'url',ph:'https://'}),'w2')}
+    ${fld('CUSTO DO PRODUTO',inp('p',p.id,'cost',p.cost,{pre:cs}))}
+    ${fld('MOEDA DO CUSTO',sel('p',p.id,'costCur',p.costCur||'GBP',CURS.map(c=>[c,c])))}
+    ${p.shipIncl?'':fld('FRETE ATÉ O CLIENTE',inp('p',p.id,'ship',pShip(p),{pre:cs}))}
+    ${fld('EXTRAS POR UNIDADE',inp('p',p.id,'extra',p.extra,{pre:cs}))}
+   </div>${ck('O custo já inclui o frete','p',p.id,'shipIncl',p.shipIncl,1)}</div>
+   <div class="sec"><h3>3. Preço<small>em libra</small></h3><div class="g">
+    ${fld('PREÇO DE VENDA',inp('p',p.id,'shopifyPrice',p.shopifyPrice,{pre:'£',ph:'vazio = sugerido'}))}
+    ${fld('PREÇO RISCADO',inp('p',p.id,'compareAt',p.compareAt,{pre:'£'}))}
+   </div>
+   <div class="rline" style="margin-top:12px"><label class="fl" style="flex:0 0 auto">REGRA DO PREÇO SUGERIDO<span class="seg" role="group" aria-label="Regra">${[['margin','Margem alvo'],['markup','Markup']].map(([v,l])=>`<button type="button" data-rule="${v}" data-pid="${id}" aria-pressed="${(p.rule||cfg.defRule||'margin')===v}">${l}</button>`).join('')}</span></label>
+    ${(p.rule||cfg.defRule||'margin')==='markup'?fld('MARKUP',inp('p',p.id,'markup',p.markup,{suf:'x',ph:String(cfg.defMarkup)})):fld('MARGEM ALVO',inp('p',p.id,'margin',p.margin,{suf:'%',ph:String(cfg.defMargin)}))}</div>
+   <div id="hint-${id}">${hintHTML(p)}</div></div>
+   <div class="sec"><h3>4. Marketing<small>sua conta de anúncios é em reais</small></h3><div class="g">
+    ${fld('CPA NO GERENCIADOR',inp('p',p.id,'cpa',p.cpa,{pre:'R$',ph:'vazio = padrão da loja'}))}
+   </div></div>
+   <div class="sec"><h3>5. Notas</h3><textarea data-o="p" data-id="${id}" data-k="notes" data-t="text" aria-label="Notas">${esc(p.notes||'')}</textarea></div>
+  </div>
+  <div class="col" id="res-${id}">${resultHTML(p)}</div>`;
+}
+function cardHTML(it){
+  const {p,r,x,has}=it,isOpen=open.has(p.id);
+  return `<article class="card${isOpen?' open':''}" data-card="${esc(p.id)}"><div class="ch" data-tog="${esc(p.id)}">${headHTML(p,x,r,has)}</div>${isOpen?`<div class="cb">${bodyHTML(p)}</div>`:''}</article>`;
+}
+function renderList(){
+  const L=$('#list');
+  if(!P.size){L.innerHTML=`<div class="empty"><b>Nenhum produto ainda</b>Clique em Novo ou em Sincronizar Shopify para trazer os produtos da loja.</div>`;return}
+  const items=filtered();
+  if(firstOpen&&items.length){open.add(items[0].p.id);firstOpen=false}
+  L.innerHTML=items.length?items.map(cardHTML).join(''):`<div class="empty"><b>Nada encontrado</b>Mude a busca ou os filtros.</div>`;
+}
+function refreshCard(id){
+  const p=P.get(id),c=document.querySelector(`[data-card="${CSS.escape(id)}"]`);if(!p||!c)return;
+  const it=live(p,supMap());
+  c.querySelector('.ch').innerHTML=headHTML(p,it.x,it.r,it.has);
+  const rs=document.getElementById('res-'+id);if(rs)rs.innerHTML=resultHTML(p);
+  const h=document.getElementById('hint-'+id);if(h)h.innerHTML=hintHTML(p);
+}
+function renderStats(){
+  const sm=supMap(),act=[...P.values()].filter(p=>p.status!=='pausado').map(p=>live(p,sm));
+  const ok=act.filter(a=>isFinite(a.x.margin));
+  const avg=ok.length?ok.reduce((t,a)=>t+a.x.margin,0)/ok.length:NaN;
+  const avP=ok.length?ok.reduce((t,a)=>t+a.x.profit,0)/ok.length:NaN;
+  const low=ok.filter(a=>a.x.margin<a.r.tm-0.005).length;
+  const ex=calc({},cfg,{},100);
+  const st=(l,v,sub,f)=>`<div class="stat${f?' flag':''}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
+  $('#stats').innerHTML=st('Produtos',act.length,'sem contar pausados')+st('Margem média',pc(avg),'no preço de venda atual')+st('Lucro médio por venda',m1(avP),'≈ '+m2(avP))+st('Abaixo da margem alvo',low,low?'confira esses primeiro':'nenhum',low)+st('De £100 vendidos, chegam',m1(fxc(cfg,ex.received,'GBP','GBP')),'≈ '+m2(ex.received));
+  $('#fxchip').innerHTML=`£1 = <b>${money(+cfg.fx.GBP,'BRL')}</b>`;
+  document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===VIEW));
+}
+function renderFilters(){const fs=$('#fs'),v=fs.value;fs.innerHTML=opt('','Todos os fornecedores',v)+[...S.values()].map(s=>opt(s.id,s.name,v)).join('')}
+
+/* ---------- suppliers panel ---------- */
+function renderSups(){
+  const cnt={};P.forEach(p=>cnt[p.supplierId]=(cnt[p.supplierId]||0)+1);
+  $('#sups').innerHTML=`<p class="src" style="margin:0">Taxas extras: o que você paga a mais para comprar do fornecedor, como IOF de 3,5% no cartão brasileiro, spread do banco, taxa do PayPal ou imposto cobrado no checkout.</p>`+([...S.values()].map(s=>`<div class="sec"><h3>${esc(s.name||'Sem nome')}<small>${cnt[s.id]||0} produto${(cnt[s.id]||0)===1?'':'s'}</small></h3><div class="g">
+    ${fld('NOME',inp('s',s.id,'name',s.name,{t:'text'}))}
+    ${fld('TIPO',sel('s',s.id,'kind',s.kind,['Marketplace','Agente','Fábrica','Atacado','Armazém no Reino Unido'].map(k=>[k,k])))}
+    ${fld('SITE',inp('s',s.id,'site',s.site,{t:'text',type:'url',ph:'https://'}),'w2')}
+    ${fld('CONTATO <em>(agente, WhatsApp, e-mail)</em>',inp('s',s.id,'contact',s.contact,{t:'text'}),'w2')}
+    ${fld('TAXAS EXTRAS',inp('s',s.id,'payFee',s.payFee,{suf:'%'}))}
+    ${fld('PRAZO MÉDIO',inp('s',s.id,'lead',s.lead,{t:'text'}))}
+    <label class="fl w2">NOTAS<textarea data-o="s" data-id="${esc(s.id)}" data-k="notes" data-t="text">${esc(s.notes||'')}</textarea></label>
+  </div><div class="acts" style="justify-content:space-between;margin-top:12px">${s.site&&/^https:\/\//.test(s.site)?`<a class="btn sm" href="${esc(s.site)}" target="_blank" rel="noopener">Abrir site</a>`:'<span></span>'}<button class="btn sm dng" type="button" data-delsup="${esc(s.id)}">Remover</button></div></div>`).join('')||`<div class="empty"><b>Sem fornecedores</b>Adicione o primeiro.</div>`);
+}
+
+/* ---------- settings panel ---------- */
+function renderCosts(){
+  const fx=fixedPerOrder(cfg),a=cfg.ads,st=cfg.stripe,ex=calc({},cfg,{},100),ad1=calc({},cfg,{},1).adsV;
+  const A=(item,val,stt,cls,note)=>`<tr><td>${item}<span class="n">${note}</span></td><td>${val}</td><td class="${cls}">${stt}</td></tr>`;
+  const fx1=cfg.fixed.find(f=>f.id==='f1');
+  const audit=`<div class="sec"><h3>Conferência das taxas<small>dezembro de 2026</small></h3><table class="audit"><tbody>
+   ${A('Stripe: processamento',`${n2(st.pct)}% + R$ ${n2(st.fixed)}`,'Confirmado','ok2','conferido nos seus pagamentos de dez/2025 a abr/2026')}
+   ${A('Stripe: cartão estrangeiro',`+${n2(st.intl)}%`,+st.intl?'Confira':'Confirmado',+st.intl?'est':'ok2','os seus pagamentos de cartões britânicos não tiveram essa taxa extra')}
+   ${A('Stripe: conversão libra → real',`${n2(st.conv)}%`,'Confirmado','ok2','aparece como "currency conversion fee" em cada pagamento')}
+   ${A('Shopify por gateway externo',`${n2(cfg.shopifyTxPct)}%`,'Confirmado','ok2','plano Basic usando a Stripe em vez do Shopify Payments')}
+   ${A('IOF no cartão internacional',`${n2(cfg.iofCardPct)}%`,'Confirmado','ok2','fatura da Shopify, apps e fornecedor pagos com cartão brasileiro')}
+   ${A('IOF no recebimento',`${n2(cfg.iofRecvPct)}%`,+cfg.iofRecvPct?'Confira':'Confirmado',+cfg.iofRecvPct?'est':'ok2','a Stripe converte e repassa em reais; os repasses chegaram sem desconto de IOF')}
+   ${A('Impostos da Meta',`${n2(cfg.metaTaxPct)}%`,'Confirmado','ok2','PIS/Cofins e ISS na fatura da conta em reais desde jan/2026')}
+   ${A('Plano Shopify',fx1?`${SYM[fx1.cur]} ${n2(fx1.value)}/mês`:'—','Informado por você','you','custo fixo dividido pelos pedidos do mês')}
+   ${A('Reserva para reembolsos',`${n2(cfg.refundPct)}%`,'Sua escolha','you','margem de segurança para devoluções e chargebacks; use 0 se não quiser')}
+   ${A('Custo dos produtos','—','Confira','est','veio do campo "Custo por item" da Shopify; confira se já inclui o frete')}
+  </tbody></table></div>`;
+  $('#costs').innerHTML=`<div class="sumbar"><span>De £100 vendidos, chegam <b>${m1(ex.received)}</b></span><span>Fixo por pedido <b>${m1(fx.per)}</b></span><span>Marketing por pedido <b>${m1(ad1)}</b></span></div>
+  ${audit}
+  <div class="sec"><h3>Regra de preço padrão<small>vale para os produtos sem regra própria</small></h3><div class="g">
+    ${fld('REGRA',sel('c','','defRule',cfg.defRule||'margin',[['margin','Margem alvo'],['markup','Markup']]))}
+    ${fld('MARGEM ALVO',inp('c','','defMargin',cfg.defMargin,{suf:'%'}))}
+    ${fld('MARKUP',inp('c','','defMarkup',cfg.defMarkup,{suf:'x'}))}
+    ${fld('FINAL DO PREÇO',sel('c','','ending',cfg.ending,[['.99','.99'],['.95','.95'],['.90','.90'],['.00','.00'],['none','Sem arredondar']]))}
+  </div><p class="src">Margem alvo: o menor preço que deixa essa porcentagem de lucro líquido depois de todas as taxas, do marketing e dos custos fixos. Markup: custo do produto (com frete e taxas do fornecedor) multiplicado pelo número. Um markup de 3× sobre £10 dá £30, mas o lucro sai bem menor que £20, porque taxas e anúncio saem do preço.</p></div>
+  <div class="sec"><h3>Câmbio<small>R$ por unidade</small></h3><div class="g">
+    ${fld('LIBRA (GBP)',inp('c','','fx.GBP',cfg.fx.GBP,{pre:'R$'}))}${fld('DÓLAR (USD)',inp('c','','fx.USD',cfg.fx.USD,{pre:'R$'}))}${fld('EURO (EUR)',inp('c','','fx.EUR',cfg.fx.EUR,{pre:'R$'}))}${fld('ATUALIZADO EM',inp('c','','fxDate',cfg.fxDate,{t:'text',type:'date'}))}
+  </div><p class="src">Em 6/12/2026: libra R$ 7,38, dólar R$ 5,48. Use a cotação que a Stripe aplicou nos seus últimos repasses.</p></div>
+  <div class="sec"><h3>Stripe<small>recebe em libra, paga em real</small></h3><div class="g">
+    ${fld('PROCESSAMENTO',inp('c','','stripe.pct',st.pct,{suf:'%'}))}${fld('CARTÃO ESTRANGEIRO (EXTRA)',inp('c','','stripe.intl',st.intl,{suf:'%'}))}${fld('CONVERSÃO £ → R$',inp('c','','stripe.conv',st.conv,{suf:'%'}))}${fld('TAXA FIXA POR VENDA',inp('c','','stripe.fixed',st.fixed,{pre:'R$'}))}
+  </div><p class="src">Conferido nos seus pagamentos: 3,99% + R$ 0,39 de processamento e 2% de conversão de libra para real, sem taxa extra de cartão estrangeiro.</p></div>
+  <div class="sec"><h3>Shopify, IOF e impostos</h3><div class="g">
+    ${fld('TAXA SHOPIFY (GATEWAY EXTERNO)',inp('c','','shopifyTxPct',cfg.shopifyTxPct,{suf:'%'}))}${fld('IOF CARTÃO INTERNACIONAL',inp('c','','iofCardPct',cfg.iofCardPct,{suf:'%'}))}${fld('IOF NO RECEBIMENTO',inp('c','','iofRecvPct',cfg.iofRecvPct,{suf:'%'}))}${fld('IMPOSTO SOBRE FATURAMENTO',inp('c','','brTaxPct',cfg.brTaxPct,{suf:'%'}))}${fld('RESERVA PARA REEMBOLSOS',inp('c','','refundPct',cfg.refundPct,{suf:'%'}))}
+  </div><p class="src">No Basic a Shopify cobra 2% de cada venda que passa pela Stripe. Essa taxa vem na fatura da Shopify, em dólar, paga com cartão brasileiro, por isso entra o IOF de 3,5%. Imposto sobre faturamento: o do seu regime (Simples, MEI); deixe 0 se não se aplica.</p></div>
+  <div class="sec"><h3>Marketing (padrão da loja)</h3><div class="g">
+    ${fld('COMO CONTAR',sel('c','','ads.mode',a.mode,[['budget','Orçamento do mês ÷ pedidos'],['cpa','CPA fixo por venda'],['roas','ROAS alvo']]))}
+    ${a.mode==='budget'?fld('ORÇAMENTO POR MÊS',inp('c','','ads.budget',a.budget,{pre:SYM[a.budgetCur||'BRL']})):''}
+    ${a.mode==='cpa'?fld('CPA POR VENDA',inp('c','','ads.cpa',a.cpa,{pre:SYM[a.cpaCur||'GBP']}))+fld('MOEDA',sel('c','','ads.cpaCur',a.cpaCur,CURS.map(c=>[c,c]))):''}
+    ${a.mode==='roas'?fld('ROAS ALVO',inp('c','','ads.roas',a.roas)):''}
+    ${fld('IMPOSTOS DA META',inp('c','','metaTaxPct',cfg.metaTaxPct,{suf:'%'}))}
+  </div><p class="src">Desde janeiro de 2026 a Meta soma 12,15% (PIS/Cofins e ISS) na fatura de contas em reais. O CPA que você digita em cada produto é o do Gerenciador, sem esse imposto.</p></div>
+  <div class="sec"><h3>Pedidos por mês</h3><div class="g">
+    ${fld('PEDIDOS ESPERADOS POR MÊS',inp('c','','orders',cfg.orders))}
+  </div><p class="src">Pedidos por mês dividem os custos fixos e o orçamento de marketing: mais pedidos, menor o custo de cada venda.</p></div>
+  <div class="sec"><h3>Custos fixos mensais<button class="btn sm" type="button" id="addFix">Adicionar</button></h3>
+  <table class="tbl"><thead><tr><th>NOME</th><th>VALOR</th><th>MOEDA</th><th>CARTÃO BR</th><th>ATIVO</th><th></th></tr></thead><tbody>
+  ${cfg.fixed.map(f=>`<tr><td><input type="text" data-o="f" data-id="${esc(f.id)}" data-k="name" data-t="text" value="${esc(f.name)}" aria-label="Nome"></td><td data-l="Valor"><input type="number" step="any" inputmode="decimal" data-o="f" data-id="${esc(f.id)}" data-k="value" data-t="num" value="${esc(f.value)}" aria-label="Valor" style="min-width:80px"></td><td data-l="Moeda">${sel('f',f.id,'cur',f.cur,CURS.map(c=>[c,c]))}</td><td class="c" data-l="Cartão BR"><input type="checkbox" data-o="f" data-id="${esc(f.id)}" data-k="card" data-t="bool"${f.card?' checked':''} aria-label="Pago com cartão brasileiro"></td><td class="c" data-l="Ativo"><input type="checkbox" data-o="f" data-id="${esc(f.id)}" data-k="on" data-t="bool"${f.on!==false?' checked':''} aria-label="Ativo"></td><td><button class="btn sm dng" type="button" data-delfix="${esc(f.id)}">Remover</button></td></tr>`).join('')}
+  </tbody></table><p class="src">Total ${money(fx.sum)} por mês (${brl(fx.sum)}). "Cartão BR" soma o IOF de cartão internacional.</p></div>`;
+}
+
+/* ---------- global ---------- */
+const typing=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('input,select,textarea')};
+function renderAll(fromSnap){
+  renderStats();renderFilters();
+  if(fromSnap&&typing()){P.forEach((v,k)=>{if(open.has(k))refreshCard(k)});return}
+  renderList();
+  if(panel==='pSet')renderCosts();if(panel==='pSup')renderSups();
+}
+function openPanel(id){panel=id;if(id==='pSet')renderCosts();else renderSups();const el=document.getElementById(id);el.classList.add('on');el.setAttribute('aria-hidden','false');$('#scrim').classList.add('on');el.querySelector('[data-close]').focus()}
+function closePanel(){if(!panel)return;const el=document.getElementById(panel);el.classList.remove('on');el.setAttribute('aria-hidden','true');$('#scrim').classList.remove('on');panel=null;renderList()}
+
+function onField(e){
+  const el=e.target;if(!el.dataset||!el.dataset.k)return;
+  const o=el.dataset.o,id=el.dataset.id,k=el.dataset.k,t=el.dataset.t,obj=getObj(o,id);if(!obj)return;
+  let v;if(t==='bool')v=el.checked;else if(t==='num'){const s=el.value.trim().replace(',','.');v=s===''?null:parseFloat(s);if(s!==''&&!isFinite(v))return}else v=el.value;
+  setPath(obj,k,v);
+  if(o==='p'){obj.upd=Date.now();save('p',id)}else if(o==='s')save('s',id);else save('c');
+  renderStats();
+  if(o==='p'){
+    if(e.type==='change'&&(el.dataset.re||k==='costCur'||k==='supplierId')){const c=document.querySelector(`[data-card="${CSS.escape(id)}"] .cb`);if(c)c.innerHTML=bodyHTML(obj);refreshCard(id)}else refreshCard(id);
+  }else if(e.type==='change'){
+    if(panel==='pSet'&&(el.tagName==='SELECT'||t==='bool'||k.startsWith('fx')||k==='orders'))renderCosts();
+    if(['defRule','defMargin','defMarkup','ending'].includes(k)||k.startsWith('fx'))renderList();
+    if(panel==='pSet'&&el.tagName!=='SELECT'&&t!=='bool'){const sb=$('#costs .sumbar');if(sb){const fx=fixedPerOrder(cfg);sb.innerHTML=`<span>De £100 vendidos, chegam <b>${m1(calc({},cfg,{},100).received)}</b></span><span>Fixo por pedido <b>${m1(fx.per)}</b></span><span>Marketing por pedido <b>${m1(calc({},cfg,{},1).adsV)}</b></span>`}}
+    if(panel==='pSup'&&k==='name')renderFilters();
+  }
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-k]')&&e.target.type!=='checkbox'&&e.target.tagName!=='SELECT')onField(e)});
+document.addEventListener('change',e=>{if(e.target.matches('[data-k]'))onField(e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel&&!$('#dlg').open)closePanel()});
+
+function newProduct(base){
+  const id=uid('p'),s=[...S.keys()][0]||'';
+  const p=base?Object.assign(clone(base),{id,title:(base.title||'')+' (cópia)',shopifyProductId:null,shopifyVariantIds:[],handle:'',upd:Date.now()}):{id,title:'',variant:'',status:'teste',supplierId:s,supplierUrl:'',cost:null,costCur:'USD',shipIncl:false,ship:null,extra:0,shopifyPrice:null,margin:null,cpa:null,notes:'',upd:Date.now()};
+  P.set(id,p);save('p',id);open.add(id);$('#q').value='';$('#fs').value='';$('#fst').value='';$('#so').value='upd';
+  renderList();renderStats();
+  const c=document.querySelector(`[data-card="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'start',behavior:'smooth'});const n=c.querySelector('input[data-k="title"]');if(n)n.focus({preventScroll:true})}
+}
+let lastDel=null;
+function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="undo">Desfazer</button>':''}`;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,6000)}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='scrim'){closePanel();return}
+  const b=e.target.closest('button');
+  const tog=e.target.closest('[data-tog]');
+  if(tog&&(!b||b.classList.contains('chev'))&&!e.target.closest('a')){const id=tog.dataset.tog;open.has(id)?open.delete(id):open.add(id);const c=document.querySelector(`[data-card="${CSS.escape(id)}"]`);const it=Object.assign({p:P.get(id)},live(P.get(id),supMap()));if(c)c.outerHTML=cardHTML(it);return}
+  if(!b)return;
+  if(b.hasAttribute('data-close')){closePanel();return}
+  if(b.id==='openSet'){openPanel('pSet');return}
+  if(b.id==='openSup'){openPanel('pSup');return}
+  if(b.id==='add'){newProduct();return}
+  if(b.dataset.dup){newProduct(P.get(b.dataset.dup));return}
+  if(b.dataset.cur){VIEW=b.dataset.cur;try{localStorage.setItem('travgoa-view',VIEW)}catch(err){}renderStats();renderList();return}
+  if(b.dataset.rule){const p=P.get(b.dataset.pid);if(!p)return;p.rule=b.dataset.rule;p.upd=Date.now();save('p',p.id);const c=document.querySelector(`[data-card="${CSS.escape(p.id)}"] .cb`);if(c)c.innerHTML=bodyHTML(p);refreshCard(p.id);renderStats();return}
+  if(b.dataset.use){const p=P.get(b.dataset.use);const v=Math.round(+b.dataset.val*100)/100;if(!(v>0))return;p.shopifyPrice=v;p.upd=Date.now();save('p',p.id);const i=document.querySelector(`[data-card="${CSS.escape(p.id)}"] input[data-k="shopifyPrice"]`);if(i)i.value=v;refreshCard(p.id);renderStats();toast(`Preço de venda: ${money(v)}. Mude também na Shopify.`);return}
+  if(b.dataset.del){const id=b.dataset.del;lastDel={k:'p',o:P.get(id)};P.delete(id);open.delete(id);save('p',id);renderAll();toast('Produto removido',true);return}
+  if(b.id==='undo'&&lastDel){const {k,o}=lastDel;(k==='p'?P:S).set(o.id,o);save(k,o.id);lastDel=null;$('#toast').hidden=true;renderAll();return}
+  if(b.id==='addSup'){const id=uid('s');S.set(id,{id,name:'Novo fornecedor',kind:'Agente',site:'',contact:'',payFee:3.5,lead:'',notes:''});save('s',id);renderSups();renderFilters();return}
+  if(b.dataset.delsup){const id=b.dataset.delsup;lastDel={k:'s',o:S.get(id)};S.delete(id);save('s',id);renderSups();renderFilters();toast('Fornecedor removido',true);return}
+  if(b.id==='addFix'){cfg.fixed.push({id:uid('f'),name:'Novo custo',value:0,cur:'BRL',card:false,on:true});save('c');renderCosts();return}
+  if(b.dataset.delfix){cfg.fixed=cfg.fixed.filter(f=>f.id!==b.dataset.delfix);save('c');renderCosts();renderStats();return}
+  if(b.id==='bk'){$('#bktx').value=JSON.stringify({cfg,products:[...P.values()],suppliers:[...S.values()]},null,1);$('#bkmsg').textContent='';$('#dlg').showModal();return}
+  if(b.id==='bkclose'){$('#dlg').close();return}
+  if(b.id==='bkcopy'){try{await navigator.clipboard.writeText($('#bktx').value);$('#bkmsg').textContent='Copiado.'}catch(err){$('#bktx').select();$('#bkmsg').textContent='Selecionei o texto: use Ctrl+C ou Cmd+C.'}return}
+  if(b.id==='bkrest'){try{const d=JSON.parse($('#bktx').value);if(!d||!d.cfg||!Array.isArray(d.products))throw 0;cfg=fixCfg(d.cfg);save('c');[...P.keys()].forEach(k=>{if(!d.products.find(p=>p.id===k)){P.delete(k);save('p',k)}});d.products.forEach(p=>{P.set(p.id,p);save('p',p.id)});(d.suppliers||[]).forEach(s=>{S.set(s.id,s);save('s',s.id)});renderAll();$('#bkmsg').textContent='Dados importados.'}catch(err){$('#bkmsg').textContent='Esse texto não é uma exportação desta ferramenta.'}return}
+  if(b.id==='imp'){importShopify();return}
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
+['#q','#fs','#fst','#so'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',renderList));
+
+/* ---------- Shopify sync (read only) ---------- */
+function extractData(payload){
+  if(payload&&typeof payload==='object'&&payload.data)return payload;
+  const t=typeof payload==='string'?payload:(payload&&Array.isArray(payload.content)?payload.content.map(c=>c.text||'').join('\n'):JSON.stringify(payload));
+  const i=t.indexOf('{"data"');if(i<0)throw new Error('sem dados');
+  let d=0,inS=false,es=false;
+  for(let j=i;j<t.length;j++){const ch=t[j];if(inS){if(es)es=false;else if(ch==='\\')es=true;else if(ch==='"')inS=false;continue}if(ch==='"')inS=true;else if(ch==='{')d++;else if(ch==='}'){d--;if(!d)return JSON.parse(t.slice(i,j+1))}}
+  throw new Error('resposta incompleta');
+}
+const QP=`query($after:String){products(first:50,after:$after,query:"status:active OR status:draft"){pageInfo{hasNextPage endCursor}nodes{id title handle status variants(first:100){nodes{id title price compareAtPrice inventoryItem{unitCost{amount currencyCode}}}}}}}`;
+async function importShopify(){
+  const st=$('#impst');st.hidden=false;st.className='chip';
+  if(!mcp){st.textContent='Conector da Shopify indisponível aqui';st.className='chip warn';return}
+  st.textContent='Lendo a Shopify…';
+  try{
+    let after=null,all=[];
+    for(let i=0;i<6;i++){const res=await mcp.callTool('Shopify','graphql_query',{query:QP,variables:after?{after}:{},first:50});const d=extractData(res&&res.payload!==undefined?res.payload:res).data.products;all=all.concat(d.nodes);if(!d.pageInfo.hasNextPage)break;after=d.pageInfo.endCursor}
+    let added=0,upd=0;const def=S.has('ali')?'ali':([...S.keys()][0]||'');
+    const uc=v=>v.inventoryItem&&v.inventoryItem.unitCost?+v.inventoryItem.unitCost.amount:0;
+    for(const pr of all){
+      const vs=pr.variants.nodes.filter(v=>+v.price>0);if(!vs.length)continue;
+      const groups={};vs.forEach(v=>(groups[v.price]=groups[v.price]||[]).push(v));
+      const gl=Object.values(groups);
+      for(const g of gl){
+        const ids=g.map(v=>v.id),top=g.reduce((a,b)=>uc(b)>uc(a)?b:a,g[0]);
+        const ex=[...P.values()].find(p=>p.shopifyProductId===pr.id&&(p.shopifyVariantIds||[]).some(x=>ids.includes(x)));
+        if(ex){ex.shopifyPrice=+top.price;ex.compareAt=top.compareAtPrice?+top.compareAtPrice:null;ex.shopifyVariantIds=ids;ex.handle=pr.handle;ex.upd=Date.now();save('p',ex.id);upd++;continue}
+        const vname=gl.length===1?(vs.length>1?`Todas as ${vs.length} variantes`:''):g.map(v=>v.title).join(', ');
+        const id=uid('p'),u=top.inventoryItem&&top.inventoryItem.unitCost;
+        P.set(id,{id,title:pr.title,variant:vname==='Default Title'?'':vname,status:pr.status==='ACTIVE'?'ativo':'ideia',supplierId:def,supplierUrl:'',cost:u?+u.amount:null,costCur:u?u.currencyCode:'GBP',shipIncl:true,extra:0,shopifyPrice:+top.price,compareAt:top.compareAtPrice?+top.compareAtPrice:null,shopifyProductId:pr.id,shopifyVariantIds:ids,handle:pr.handle,notes:'',upd:Date.now()});save('p',id);added++;
+      }
+    }
+    st.textContent=`${added} novo${added===1?'':'s'}, ${upd} com preço atualizado`;st.className='chip ok';renderAll();
+  }catch(err){st.textContent='Não consegui sincronizar: '+((err&&(err.code||err.message))||'erro');st.className='chip warn'}
+}
+
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lmsg').textContent='Entrando…';const {error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});if(error){$('#lmsg').textContent='Não entrou: '+error.message;return}await loadSb()});
+$('#lsignup').addEventListener('click',async()=>{const email=$('#lemail').value.trim(),password=$('#lpass').value;if(!email||password.length<6){$('#lmsg').textContent='Preencha e-mail e uma senha com 6 ou mais caracteres.';return}const {data,error}=await sb.auth.signUp({email,password});if(error){$('#lmsg').textContent='Não criou a conta: '+error.message;return}if(data.session)await loadSb();else $('#lmsg').textContent='Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.'});
+$('#logout').addEventListener('click',()=>sb&&sb.auth.signOut());
+boot();
+}
+</script>
+</body>
+</html>
