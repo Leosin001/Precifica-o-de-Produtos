@@ -63,13 +63,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .stat small{display:block;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.flag b{color:var(--warn)}
 @media(max-width:760px){.statbar{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-inline-start:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
-.tools{display:grid;grid-template-columns:minmax(180px,1fr) 180px 150px 190px auto;gap:8px;align-items:center;margin-bottom:12px}
+.tools{display:grid;grid-template-columns:minmax(200px,1fr) 215px 175px 230px;gap:8px;align-items:center;margin-bottom:14px}
+.tools .acts{grid-column:1/-1;justify-content:flex-start}
 .tools .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .search{position:relative}
 .search input{padding-inline-start:36px}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--dim)}
-@media(max-width:1240px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .search{grid-column:1/-1}.tools .acts{grid-column:1/-1;justify-content:flex-start}}
-@media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .search{grid-column:1/-1}}
+@media(max-width:600px){.tools .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tools .acts .btn{padding:0 8px}}
+@media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr)}.top .tright{width:100%;justify-content:space-between}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:40;max-width:calc(100% - 32px)}
 .toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:34px}
 </style>
@@ -95,7 +97,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .list{display:flex;flex-direction:column;gap:10px;padding-bottom:60px}
 .card{background:var(--c1);border:1px solid var(--line);border-radius:14px}
 .card.open{border-color:#2d4170}
-.ch{display:grid;grid-template-columns:28px minmax(0,1fr) 110px 110px 84px 120px;gap:16px;align-items:center;padding:12px 16px;cursor:pointer}
+.ch,.lh{display:grid;grid-template-columns:28px minmax(0,1fr) 130px 130px 84px;gap:16px;align-items:center;padding:12px 18px}
+.ch{cursor:pointer}
+.lh{padding-block:0 2px;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--dim)}
+.lh span:nth-child(n+3){text-align:end}
 .ch:hover{background:rgba(255,255,255,.015)}
 .chev{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--mute);transition:transform .2s;border:0;background:none;cursor:pointer}
 .card.open .chev{transform:rotate(90deg)}
@@ -104,13 +109,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .tag{font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--c3);color:var(--mute);font-weight:550}
 .tag.ativo{background:var(--posbg);color:var(--pos)}.tag.teste{background:rgba(59,130,246,.15);color:var(--acc2)}
 .cf{text-align:end}
-.cf span{display:block;font-size:11.5px;color:var(--dim);line-height:1.2}
+.cf small{display:block;font-size:11.5px;color:var(--dim);line-height:1.2}
 .cf b{display:block;font-weight:600;white-space:nowrap;line-height:1.35}
 .pill{display:inline-block;font-size:13px;font-weight:650;padding:4px 0;border-radius:7px;white-space:nowrap;width:76px;text-align:center;justify-self:end}
 .pill.good{background:var(--posbg);color:var(--pos)}.pill.low{background:var(--warnbg);color:var(--warn)}.pill.neg{background:var(--negbg);color:var(--neg)}
 .cacts{display:flex;gap:6px;justify-content:flex-end}
-@media(max-width:900px){.ch{grid-template-columns:28px minmax(0,1fr) 100px 84px}.ch .c-pro,.ch .cacts{display:none}}
-@media(max-width:520px){.ch{grid-template-columns:28px minmax(0,1fr) 84px}.ch .c-price{display:none}}
+@media(max-width:900px){.ch,.lh{grid-template-columns:28px minmax(0,1fr) 110px 84px}.ch .c-pro,.lh .c-pro{display:none}}
+@media(max-width:520px){.ch,.lh{grid-template-columns:28px minmax(0,1fr) 84px}.ch .c-price,.lh .c-price{display:none}.ch,.lh{gap:10px;padding-inline:12px}}
 .cb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 16px 16px;border-top:1px solid var(--line)}
 @media(max-width:900px){.cb{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:12px;padding-top:16px}
@@ -128,6 +133,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .pre input{padding-inline-start:32px}
 .pre.w input{padding-inline-start:42px}
 .pre.r i{left:auto;right:12px}.pre.r input{padding-inline-start:11px;padding-inline-end:32px}
+.pre.r.w input{padding-inline-end:58px;padding-inline-start:11px}
 input.right{text-align:end}
 .ck{display:flex;gap:9px;align-items:center;font-size:14px;color:var(--ink);font-weight:400;letter-spacing:0;margin-top:12px}
 .rulehd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end;margin-top:14px}
@@ -141,6 +147,7 @@ input.right{text-align:end}
 .opt em{font-style:normal;font-size:12px;color:var(--acc2);margin-inline-start:8px}
 .ro{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:8px;background:var(--c1);border:1px dashed var(--line);font-size:16px;font-weight:600;color:var(--ink);letter-spacing:0}
 .ro span{font-size:13px;font-weight:400;color:var(--dim)}
+.pacts{display:flex;justify-content:space-between;gap:8px}
 .note{font-size:12.5px;color:var(--dim);margin:10px 0 0;line-height:1.5}
 .res{background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:16px}
 .res .l{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.04em}
@@ -256,7 +263,7 @@ const pShip=p=>p.ship!=null?p.ship:(p.mk&&p.mk.UK&&p.mk.UK.ship);
 const has=v=>v!=null&&v!==''&&isFinite(+v);
 function adsOf(p,cfg){
   const a=cfg.ads||{};
-  let m=p.adsMode||'';if(!m&&has(p.cpa))m='cpa';
+  let m=p.adsMode==null?(has(p.cpa)?'cpa':''):p.adsMode;
   if(m==='pct')return {mode:'pct',pct:has(p.adsPct)?+p.adsPct:+a.pct||0,own:true};
   if(m==='cpa')return {mode:'cpa',cpa:has(p.cpa)?+p.cpa:+a.cpa||0,cur:'BRL',own:true};
   if(a.mode==='pct')return {mode:'pct',pct:+a.pct||0,own:false};
@@ -417,7 +424,7 @@ const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(v)===String(cur??'')?' s
 function inp(o,id,k,val,{t='num',d=null,pre='',suf='',ph='',type}={}){
   const v=val==null||val===''?'':(t==='num'?(d!=null?nf(val,d):String(val).replace('.',',')):val);
   const el=`<input type="${type||'text'}" ${t==='num'?'inputmode="decimal" class="right"':''} data-o="${o}" data-id="${esc(id)}" data-k="${k}" data-t="${t}" value="${esc(v)}" placeholder="${esc(ph)}">`;
-  return pre?`<span class="pre${pre.length>1?' w':''}"><i>${pre}</i>${el}</span>`:suf?`<span class="pre r"><i>${suf}</i>${el}</span>`:el;
+  return pre?`<span class="pre${pre.length>1?' w':''}"><i>${pre}</i>${el}</span>`:suf?`<span class="pre r${suf.length>1?' w':''}"><i>${suf}</i>${el}</span>`:el;
 }
 const fld=(label,html,cls='')=>`<label class="fl ${cls}">${label}${html}</label>`;
 const sel=(o,id,k,val,opts)=>`<select data-o="${o}" data-id="${esc(id)}" data-k="${k}">${opts.map(([v,l])=>opt(v,l,val)).join('')}</select>`;
@@ -439,10 +446,10 @@ function filtered(){
 function headHTML(p,x,r,h){
   return `<button class="chev" type="button" aria-label="${open.has(p.id)?'Recolher':'Abrir'}" aria-expanded="${open.has(p.id)}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <div><div class="cn">${esc(p.title||'Novo produto')}</div><div class="cv">${p.variant?`<span>${esc(p.variant)}</span>`:''}<span class="tag ${esc(p.status)}">${esc(ST[p.status]||'')}</span>${r.sup.name?`<span>${esc(r.sup.name)}</span>`:''}</div></div>
-   <div class="cf c-price"><span>${h?'Preço de venda':'Sugerido'}</span><b>${m1(x.P)}</b></div>
-   <div class="cf c-pro"><span>Lucro por venda</span><b class="${x.profit<0?'neg':'pos'}">${m1(x.profit)}</b></div>
+   <div class="cf c-price"><b>${m1(x.P)}</b>${h?'':'<small>sugerido</small>'}</div>
+   <div class="cf c-pro"><b class="${x.profit<0?'neg':'pos'}">${m1(x.profit)}</b></div>
    <span class="pill ${mgc(x.margin,r.tm)}" title="Margem líquida">${pc(x.margin)}</span>
-   <div class="cacts"><button class="btn ic sm" type="button" data-dup="${esc(p.id)}" aria-label="Duplicar" title="Duplicar"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="4" y="4" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 10V2.5A.5.5 0 0 1 2.5 2H10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="btn sm dng" type="button" data-del="${esc(p.id)}">Remover</button></div>`;
+   <div hidden class="cacts"><button class="btn ic sm" type="button" data-dup="${esc(p.id)}" aria-label="Duplicar" title="Duplicar"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="4" y="4" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 10V2.5A.5.5 0 0 1 2.5 2H10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="btn sm dng" type="button" data-del="${esc(p.id)}">Remover</button></div>`;
 }
 function adsLabel(x){const a=x.ad;return a.mode==='pct'?`${nn(a.pct)}% do preço + ${nn(cfg.metaTaxPct)}% de imposto Meta`:a.mode==='cpa'?`CPA de ${money(a.cpa,a.cur)} + imposto Meta`:'orçamento do mês ÷ pedidos + imposto Meta'}
 function resultHTML(p){
@@ -496,7 +503,7 @@ function bodyHTML(p){
   const id=esc(p.id),link=p.supplierUrl&&/^https:\/\//.test(p.supplierUrl)?`<a href="${esc(p.supplierUrl)}" target="_blank" rel="noopener">Abrir no fornecedor</a>`:'';
   const shop=p.handle?`<a href="https://travgoa.com/products/${encodeURIComponent(p.handle)}" target="_blank" rel="noopener">Ver na loja</a>`:'';
   const cs=SYM[p.costCur||'GBP'],rule=p.rule||cfg.defRule||'margin';
-  const am=p.adsMode||(has(p.cpa)?'cpa':''),a=cfg.ads;
+  const am=p.adsMode==null?(has(p.cpa)?'cpa':''):p.adsMode,a=cfg.ads;
   const defAds=a.mode==='pct'?`${nn(a.pct)}% do preço`:a.mode==='cpa'?`CPA de ${money(+a.cpa,a.cpaCur)}`:`orçamento ÷ pedidos`;
   return `<div class="col">
    <div class="sec"><h3>1. Produto<small>${shop}</small></h3>
@@ -513,7 +520,7 @@ function bodyHTML(p){
    <div class="sec"><h3>3. Preço<small>em libra</small></h3>
     <div class="g2">${fld('PREÇO DE VENDA',inp('p',p.id,'shopifyPrice',p.shopifyPrice,{d:2,pre:'£',ph:'vazio = sugerido'}))}${fld('PREÇO RISCADO',inp('p',p.id,'compareAt',p.compareAt,{d:2,pre:'£'}))}</div>
     <div class="rulehd">${fld('REGRA DO SUGERIDO',`<span class="seg" role="group" aria-label="Regra do preço sugerido">${[['margin','Margem alvo'],['markup','Markup']].map(([v,l])=>`<button type="button" data-rule="${v}" data-pid="${id}" aria-pressed="${rule===v}">${l}</button>`).join('')}</span>`)}
-     ${rule==='markup'?fld('MARKUP',inp('p',p.id,'markup',p.markup,{suf:'×',ph:nn(cfg.defMarkup)})):fld('MARGEM LÍQUIDA ALVO',inp('p',p.id,'margin',p.margin,{suf:'%',ph:nn(cfg.defMargin)}))}</div>
+     ${rule==='markup'?fld('MARKUP',inp('p',p.id,'markup',p.markup,{suf:'vezes',ph:nn(cfg.defMarkup)})):fld('MARGEM LÍQUIDA ALVO',inp('p',p.id,'margin',p.margin,{suf:'%',ph:nn(cfg.defMargin)}))}</div>
     <div class="opts" id="opts-${id}">${optsHTML(p)}</div>
    </div>
    <div class="sec"><h3>4. Marketing<small>conta de anúncios em reais</small></h3>
@@ -522,6 +529,7 @@ function bodyHTML(p){
     <p class="note">O imposto da Meta (${nn(cfg.metaTaxPct)}%) é somado ao valor investido, como vem na fatura.</p>
    </div>
    <div class="sec"><h3>5. Notas</h3><textarea data-o="p" data-id="${id}" data-k="notes" data-t="text" aria-label="Notas">${esc(p.notes||'')}</textarea></div>
+   <div class="pacts"><button class="btn sm" type="button" data-dup="${id}">Duplicar produto</button><button class="btn sm dng" type="button" data-del="${id}">Remover produto</button></div>
   </div>
   <div class="col" id="res-${id}">${resultHTML(p)}</div>`;
 }
@@ -534,7 +542,7 @@ function renderList(){
   if(!P.size){L.innerHTML=`<div class="empty"><b>Nenhum produto ainda</b>Clique em Novo produto para começar.</div>`;return}
   const items=filtered();
   if(firstOpen&&items.length){open.add(items[0].p.id);firstOpen=false}
-  L.innerHTML=items.length?items.map(cardHTML).join(''):`<div class="empty"><b>Nada encontrado</b>Mude a busca ou os filtros.</div>`;
+  L.innerHTML=items.length?`<div class="lh" aria-hidden="true"><span></span><span>PRODUTO</span><span class="c-price">PREÇO DE VENDA</span><span class="c-pro">LUCRO POR VENDA</span><span>MARGEM</span></div>`+items.map(cardHTML).join(''):`<div class="empty"><b>Nada encontrado</b>Mude a busca ou os filtros.</div>`;
 }
 function refreshCard(id){
   const p=P.get(id),c=document.querySelector(`[data-card="${CSS.escape(id)}"]`);if(!p||!c)return;
@@ -552,7 +560,7 @@ function renderStats(){
   const avP=ok.length?ok.reduce((t,a)=>t+a.x.profit,0)/ok.length:NaN;
   const low=ok.filter(a=>a.x.margin<a.r.tm-0.005).length;
   const st=(l,v,sub,f)=>`<div class="stat${f?' flag':''}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
-  $('#stats').innerHTML=st('Produtos',act.length,'sem contar pausados')+st('Margem líquida média',pc(avg),'no preço de venda atual')+st('Lucro médio por venda',m1(avP),m2(avP))+st('Abaixo da margem alvo',low,low?'confira esses primeiro':'todos na meta',low);
+  $('#stats').innerHTML=st('Produtos',act.length,'sem contar pausados')+st('Margem líquida média',pc(avg),'nos preços atuais')+st('Lucro médio por venda',m1(avP),m2(avP))+st('Abaixo da margem alvo',low,low?'confira esses primeiro':'todos na meta',low);
   $('#fxchip').innerHTML=`£ 1 = <b>${money(+cfg.fx.GBP,'BRL')}</b>`;
   document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===VIEW));
 }
@@ -578,16 +586,16 @@ function renderCosts(){
   $('#costs').innerHTML=`<div class="sec"><h3>Resumo</h3><div id="sumbox">${sumHTML()}</div></div>
   <div class="sec"><h3>Regra de preço padrão<small>para produtos sem regra própria</small></h3>
    <div class="g2">${fld('REGRA',sel('c','','defRule',cfg.defRule||'margin',[['margin','Margem alvo'],['markup','Markup']]))}${fld('FINAL DO PREÇO',sel('c','','ending',cfg.ending,[['.99','.99'],['.95','.95'],['.90','.90'],['.00','.00'],['none','Sem arredondar']]))}</div>
-   <div class="g2" style="margin-top:12px">${fld('MARGEM LÍQUIDA ALVO',inp('c','','defMargin',cfg.defMargin,{suf:'%'}))}${fld('MARKUP',inp('c','','defMarkup',cfg.defMarkup,{suf:'×'}))}</div>
+   <div class="g2" style="margin-top:12px">${fld('MARGEM LÍQUIDA ALVO',inp('c','','defMargin',cfg.defMargin,{suf:'%'}))}${fld('MARKUP',inp('c','','defMarkup',cfg.defMarkup,{suf:'vezes'}))}</div>
    <p class="note">Margem alvo: o menor preço que deixa essa porcentagem de lucro líquido depois de taxas, marketing e custos fixos. Markup: custo do produto (com frete e taxas do fornecedor) multiplicado pelo número.</p></div>
   <div class="sec"><h3>Marketing padrão<small>conta de anúncios em reais</small></h3>
    <div class="g2">${fld('COMO CONTAR',sel('c','','ads.mode',a.mode,[['pct','% do preço de venda'],['cpa','CPA fixo por venda'],['budget','Orçamento do mês ÷ pedidos']]))}
     ${a.mode==='pct'?fld('PORCENTAGEM DO PREÇO',inp('c','','ads.pct',a.pct,{suf:'%'})):a.mode==='cpa'?fld('CPA NO GERENCIADOR',inp('c','','ads.cpa',a.cpa,{d:2,pre:'R$'})):fld('ORÇAMENTO POR MÊS',inp('c','','ads.budget',a.budget,{d:2,pre:'R$'}))}</div>
-   <div class="g2" style="margin-top:12px">${fld('IMPOSTOS DA META',inp('c','','metaTaxPct',cfg.metaTaxPct,{suf:'%'}))}${fld('PEDIDOS POR MÊS',inp('c','','orders',cfg.orders))}</div>
+   <div class="g2" style="margin-top:12px">${fld('IMPOSTOS DA META',inp('c','','metaTaxPct',cfg.metaTaxPct,{d:2,suf:'%'}))}${fld('PEDIDOS POR MÊS',inp('c','','orders',cfg.orders))}</div>
    <p class="note">Com 25% do preço, numa venda de £ 40 você reserva £ 10 para anúncios, mais os ${nn(cfg.metaTaxPct)}% de impostos que a Meta soma na fatura em reais. Pedidos por mês dividem os custos fixos${a.mode==='budget'?' e o orçamento':''}.</p></div>
   <div class="sec"><h3>Conferência das taxas<small>dezembro de 2026</small></h3><table class="audit"><tbody>
    ${A('Stripe: processamento',`${n2(st.pct)}% + R$ ${n2(st.fixed)}`,'Confirmado','ok2','conferido nos seus pagamentos de dez/2025 a abr/2026')}
-   ${A('Stripe: cartão estrangeiro',`+${n2(st.intl)}%`,+st.intl?'Confira':'Confirmado',+st.intl?'est':'ok2','os pagamentos com cartão britânico não tiveram taxa extra')}
+   ${A('Stripe: cartão estrangeiro',+st.intl?`+${n2(st.intl)}%`:'não cobrado',+st.intl?'Confira':'Confirmado',+st.intl?'est':'ok2','os pagamentos com cartão britânico não tiveram taxa extra')}
    ${A('Stripe: conversão libra → real',`${n2(st.conv)}%`,'Confirmado','ok2','aparece como currency conversion fee em cada pagamento')}
    ${A('Shopify por gateway externo',`${n2(cfg.shopifyTxPct)}%`,'Confirmado','ok2','plano Basic usando a Stripe em vez do Shopify Payments')}
    ${A('IOF no cartão internacional',`${n2(cfg.iofCardPct)}%`,'Confirmado','ok2','fatura da Shopify, apps e fornecedor pagos com cartão brasileiro')}
@@ -597,11 +605,11 @@ function renderCosts(){
    ${A('Reserva para reembolsos',`${n2(cfg.refundPct)}%`,'Sua escolha','you','segurança para devoluções e chargebacks')}
   </tbody></table></div>
   <div class="sec"><h3>Stripe<small>recebe em libra, paga em real</small></h3>
-   <div class="g2">${fld('PROCESSAMENTO',inp('c','','stripe.pct',st.pct,{suf:'%'}))}${fld('TAXA FIXA POR VENDA',inp('c','','stripe.fixed',st.fixed,{d:2,pre:'R$'}))}</div>
-   <div class="g2" style="margin-top:12px">${fld('CONVERSÃO LIBRA → REAL',inp('c','','stripe.conv',st.conv,{suf:'%'}))}${fld('CARTÃO ESTRANGEIRO (EXTRA)',inp('c','','stripe.intl',st.intl,{suf:'%'}))}</div></div>
+   <div class="g2">${fld('PROCESSAMENTO',inp('c','','stripe.pct',st.pct,{d:2,suf:'%'}))}${fld('TAXA FIXA POR VENDA',inp('c','','stripe.fixed',st.fixed,{d:2,pre:'R$'}))}</div>
+   <div class="g2" style="margin-top:12px">${fld('CONVERSÃO LIBRA → REAL',inp('c','','stripe.conv',st.conv,{d:2,suf:'%'}))}${fld('CARTÃO ESTRANGEIRO (EXTRA)',inp('c','','stripe.intl',st.intl,{d:2,suf:'%'}))}</div></div>
   <div class="sec"><h3>Shopify, IOF e impostos</h3>
-   <div class="g2">${fld('TAXA SHOPIFY (GATEWAY EXTERNO)',inp('c','','shopifyTxPct',cfg.shopifyTxPct,{suf:'%'}))}${fld('IOF CARTÃO INTERNACIONAL',inp('c','','iofCardPct',cfg.iofCardPct,{suf:'%'}))}</div>
-   <div class="g3" style="margin-top:12px">${fld('IOF NO RECEBIMENTO',inp('c','','iofRecvPct',cfg.iofRecvPct,{suf:'%'}))}${fld('IMPOSTO SOBRE FATURAMENTO',inp('c','','brTaxPct',cfg.brTaxPct,{suf:'%'}))}${fld('RESERVA REEMBOLSOS',inp('c','','refundPct',cfg.refundPct,{suf:'%'}))}</div>
+   <div class="g2">${fld('TAXA SHOPIFY (GATEWAY EXTERNO)',inp('c','','shopifyTxPct',cfg.shopifyTxPct,{d:2,suf:'%'}))}${fld('IOF CARTÃO INTERNACIONAL',inp('c','','iofCardPct',cfg.iofCardPct,{d:2,suf:'%'}))}</div>
+   <div class="g3" style="margin-top:12px">${fld('IOF NO RECEBIMENTO',inp('c','','iofRecvPct',cfg.iofRecvPct,{d:2,suf:'%'}))}${fld('IMPOSTO SOBRE FATURAMENTO',inp('c','','brTaxPct',cfg.brTaxPct,{d:2,suf:'%'}))}${fld('RESERVA REEMBOLSOS',inp('c','','refundPct',cfg.refundPct,{d:2,suf:'%'}))}</div>
    <p class="note">Imposto sobre faturamento: o do seu regime (Simples, MEI). Deixe 0 se não se aplica.</p></div>
   <div class="sec"><h3>Câmbio<small>R$ por unidade</small></h3>
    <div class="g3">${fld('LIBRA (GBP)',inp('c','','fx.GBP',cfg.fx.GBP,{d:2,pre:'R$'}))}${fld('DÓLAR (USD)',inp('c','','fx.USD',cfg.fx.USD,{d:2,pre:'R$'}))}${fld('ATUALIZADO EM',inp('c','','fxDate',cfg.fxDate,{t:'text',type:'date'}))}</div>
